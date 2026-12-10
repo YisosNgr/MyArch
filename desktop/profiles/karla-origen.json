@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "components": {
+    "palette": "karla"
+  },
+  "overrides": {
+    "bar_edge": "source"
+  },
+  "id": "karla-origen",
+  "name": "Karla de origen"
+}

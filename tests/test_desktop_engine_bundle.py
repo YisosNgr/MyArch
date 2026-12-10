@@ -21,6 +21,10 @@ class DesktopEngineBundle(TestCase):
             ('desktopctl', '#!/bin/sh\necho catalog\n', 0o755),
             ('desktop_engine/cli.py', '# Engine fixture\n', 0o644),
             ('ui/shell.qml', 'import QtQuick\n', 0o644),
+            ('controller/Overlay.qml', 'import QtQuick\n', 0o644),
+            ('licenses/project.txt', 'license fixture\n', 0o644),
+            ('ui/surface/shell.qml', 'import Quickshell\n', 0o644),
+            ('integration/staged-caelestia-old/copy.qml', 'obsolete', 0o644),
             ('collection/themes/demo.json', '{}\n', 0o644),
             ('integration/demo.patch', '# Patch fixture\n', 0o644),
             ('desktop_engine/__pycache__/old.pyc', 'cache', 0o644),
@@ -44,6 +48,9 @@ class DesktopEngineBundle(TestCase):
         restored = Path(result['desktop_engine'])
         self.assertEqual((restored / 'collection/themes/demo.json').read_text(), '{}\n')
         self.assertFalse((restored / 'desktop_engine/__pycache__').exists())
+        self.assertFalse((restored / 'integration/staged-caelestia-old').exists())
+        for name in ('controller/Overlay.qml', 'licenses/project.txt', 'ui/surface/shell.qml'):
+            self.assertTrue((restored / name).is_file())
         proc = subprocess.run([str(restored/'desktopctl')], capture_output=True, text=True, check=True)
         self.assertEqual(proc.stdout.strip(), 'catalog')
 

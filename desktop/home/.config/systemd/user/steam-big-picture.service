@@ -1,0 +1,14 @@
+[Unit]
+Description=Open Steam Big Picture when an Xbox controller connects
+PartOf=hyprland-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -B %h/.local/lib/steam-big-picture/watch.py
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=hyprland-session.target

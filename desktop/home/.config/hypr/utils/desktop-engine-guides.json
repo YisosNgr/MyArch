@@ -1,0 +1,425 @@
+{
+  "1": {
+    "tag": "v1.0",
+    "key": "F7",
+    "pages": [
+      {
+        "nav": "Catálogo",
+        "title": "EL MOTOR DE TEMAS",
+        "description": "Elegir la apariencia de Arch desde Nexus y reconocer qué cambia en el escritorio.",
+        "sections": [
+          {
+            "heading": "QUÉ HACE LA V1",
+            "rows": [
+              [
+                "Una sesión, varios aspectos",
+                "Hyprland organiza las ventanas. Caelestia dibuja las barras y los paneles. Desktop Engine lleva una elección de tema a esos componentes."
+              ],
+              [
+                "18 temas y Original",
+                "El catálogo adapta los diseños BSPWM de gh0stzk. Original / My Desktop representa tu configuración de partida."
+              ],
+              [
+                "Dónde empezar",
+                "Abre Nexus, entra en Desktop y elige Desktop Manager. Selecciona un tema para consultar el fondo, la paleta y la barra."
+              ]
+            ]
+          },
+          {
+            "heading": "CÓMO LEER LA VISTA PREVIA",
+            "rows": [
+              [
+                "Referencia de origen",
+                "La captura enseña el diseño BSPWM que inspiró la adaptación. Sirve para reconocer su composición."
+              ],
+              [
+                "Vista adaptada",
+                "Permite revisar los módulos y la posición de la barra. Algunos indicadores y el reproductor usan datos de muestra."
+              ],
+              [
+                "Tres estilos que buscar",
+                "Emilia agrupa módulos en una barra superior. Cristina sitúa la barra abajo. Karla organiza los módulos en bloques separados."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "PRUEBA EN EL GESTOR",
+          "Selecciona Emilia y abre su vista adaptada. Después selecciona Cristina y fíjate en el borde que ocupa la barra."
+        ]
+      },
+      {
+        "nav": "Perfiles",
+        "title": "COMPONER UN PERFIL",
+        "description": "Combinar partes de distintos temas y conservar una variante personal.",
+        "sections": [
+          {
+            "heading": "PIEZAS DE UN PERFIL",
+            "rows": [
+              [
+                "Paleta y tipografía",
+                "La paleta reúne los colores del fondo, texto y acentos. La adaptación visual lleva esas decisiones a barras, terminal y aplicaciones compatibles."
+              ],
+              [
+                "Barra y decoración",
+                "Un perfil puede tomar la barra de otro tema. Permite ajustar su borde, el ancho lateral y el redondeo de los elementos."
+              ],
+              [
+                "Fondo",
+                "El perfil guarda la imagen elegida. Puedes usar el JPG asociado al tema o una de las alternativas del catálogo."
+              ]
+            ]
+          },
+          {
+            "heading": "UN PERFIL PROPIO",
+            "rows": [
+              [
+                "Crear una variante",
+                "En Desktop Manager elige Nuevo perfil híbrido o personaliza un tema. Dale un identificador y un nombre que puedas reconocer."
+              ],
+              [
+                "Guardar y comparar",
+                "Guarda el perfil y selecciónalo en el catálogo. Podrás revisar la combinación antes de aplicarla."
+              ],
+              [
+                "Llevarlo a otro equipo",
+                "Exporta el perfil como JSON. El documento conserva los componentes y los ajustes que hacen distinta a esa variante."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "PERFILES DE LA COPIA V1",
+          "La copia histórica incluye Emilia superior, Cristina inferior, Cristina de origen, Karla de origen y Pamela de origen."
+        ]
+      },
+      {
+        "nav": "Recuperación",
+        "title": "APLICAR Y VOLVER",
+        "description": "Revisar el plan de cambios y elegir la operación de recuperación adecuada.",
+        "sections": [
+          {
+            "heading": "ANTES DE APLICAR",
+            "rows": [
+              [
+                "Vista previa",
+                "Consulta el aspecto del tema en Desktop Manager. En la terminal, themes preview muestra la composición del perfil."
+              ],
+              [
+                "Plan de aplicación",
+                "El dry-run enumera archivos, diferencias y huella de aprobación. Puedes revisarlo antes de escribir en la configuración."
+              ],
+              [
+                "Confirmación",
+                "La aprobación autoriza esa revisión del plan. Si cambia un archivo afectado, el motor pide un plan actualizado."
+              ]
+            ]
+          },
+          {
+            "heading": "TRES FORMAS DE VOLVER",
+            "rows": [
+              [
+                "Rollback",
+                "Vuelve al checkpoint anterior. Es útil si acabas de aplicar una combinación y quieres recuperar el aspecto que tenías."
+              ],
+              [
+                "Restore Original",
+                "Recupera los valores de partida de los campos que gestiona Desktop Engine. Se conservan las preferencias ajenas a esos campos."
+              ],
+              [
+                "Recover",
+                "Atiende una transacción interrumpida según el diario. Consulta primero el estado y revisa la operación con --dry-run."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "DESDE LA CARPETA DEL PROYECTO",
+          "./desktopctl themes apply emilia --dry-run"
+        ]
+      }
+    ]
+  },
+  "2": {
+    "tag": "v2.0",
+    "key": "F8",
+    "pages": [
+      {
+        "nav": "Monitores",
+        "title": "TEMAS POR MONITOR",
+        "description": "Elegir el alcance antes de aplicar un tema desde Desktop Manager.",
+        "sections": [
+          {
+            "heading": "APLICAR A UNA PANTALLA",
+            "rows": [
+              [
+                "Elige el tema",
+                "En Nexus abre Desktop → Desktop Manager y selecciona el perfil que quieras previsualizar."
+              ],
+              [
+                "Marca el conector",
+                "Abre el desplegable junto a Aplicar. Marca una o varias salidas. Se muestran su resolución y orientación."
+              ],
+              [
+                "Revisa y aplica",
+                "El plan indica las pantallas elegidas. Caelestia adapta sus fondos, barras, paneles, colores y tipografía. La asignación se guarda por conector."
+              ]
+            ]
+          },
+          {
+            "heading": "EJEMPLO DE TRES SALIDAS",
+            "rows": [
+              [
+                "DP-2 · Philips",
+                "Original en el ultrapanorámico de 3440 × 1440. La barra lateral forma parte de la composición de este monitor."
+              ],
+              [
+                "DP-3 · ARZOPA",
+                "Emilia superior en la pantalla de 1920 × 1080. El borde superior deja espacio al escritorio y a sus ventanas."
+              ],
+              [
+                "HDMI-A-1 · LG UltraGear",
+                "Jan en la pantalla vertical de 1080 × 1920 lógicos. El selector permite elegirla independientemente de las dos horizontales."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "PROBAR JAN EN EL MONITOR VERTICAL",
+          "./desktopctl themes apply jan --monitor HDMI-A-1 --dry-run"
+        ]
+      },
+      {
+        "nav": "Aplicaciones",
+        "title": "ASPECTO GLOBAL",
+        "description": "Entender el alcance de Todos los monitores y la respuesta de las aplicaciones.",
+        "sections": [
+          {
+            "heading": "QUÉ RECIBE LA PALETA",
+            "rows": [
+              [
+                "Todos los monitores",
+                "Esta opción aplica el tema global. Incluye la apariencia compatible de aplicaciones, el cursor y las decoraciones de Hyprland."
+              ],
+              [
+                "Terminal y archivos",
+                "Foot puede actualizar sus colores en una ventana abierta. En Thunar, cierra la aplicación por completo y vuelve a abrirla para cargar la paleta GTK."
+              ],
+              [
+                "Spotify y Zen",
+                "La integración puede modificar el tema de Spicetify y los estilos configurados de Zen. Zen relee su hoja de estilo al reiniciarse."
+              ]
+            ]
+          },
+          {
+            "heading": "ARRANQUE Y RECUPERACIÓN",
+            "rows": [
+              [
+                "GRUB y SDDM",
+                "V2 exporta diseños de arranque e inicio de sesión con fondo, colores y recursos. Su activación es una operación adicional."
+              ],
+              [
+                "Original en una pantalla",
+                "Selecciona Original y marca los conectores que quieras devolver a su apariencia base. El selector muestra el alcance antes de confirmar."
+              ],
+              [
+                "Comprobar el resultado",
+                "desktopctl status muestra el tema global y las asignaciones por monitor. desktopctl doctor permite consultar el contrato de versiones."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "CONSULTAR LAS ASIGNACIONES",
+          "./desktopctl status"
+        ]
+      },
+      {
+        "nav": "Mando Xbox",
+        "title": "EL MANDO SEGÚN EL FOCO",
+        "description": "Consultar el modo efectivo en Nexus → Desktop → Centro del mando.",
+        "sections": [
+          {
+            "heading": "CUÁNDO CAMBIA DE MODO",
+            "rows": [
+              [
+                "Escritorio",
+                "El stick izquierdo mueve el puntero. A hace clic, B envía Escape e Y envía Intro con las asignaciones de escritorio predeterminadas."
+              ],
+              [
+                "Juego",
+                "Al enfocar Big Picture o un juego, el servicio cede el mando a Steam Input o al juego y cierra su salida virtual."
+              ],
+              [
+                "Apps desde Steam",
+                "Al enfocar Spotify, Stremio, YouTube o Zen, la selección automática permite volver a manejar la ventana como escritorio."
+              ]
+            ]
+          },
+          {
+            "heading": "CONTROLES ÚTILES",
+            "rows": [
+              [
+                "Teclado virtual español",
+                "Mantén LB y RB y pulsa Y. Usa la cruceta para recorrer las teclas, A para escribir, X para borrar y B para cerrar."
+              ],
+              [
+                "Consultar los atajos",
+                "Abre F10 y selecciona Mando Xbox. Los dibujos muestran las combinaciones y las asignaciones guardadas."
+              ],
+              [
+                "Detener la emulación",
+                "Mantén View, Menu, L3 y R3 a la vez. Desde el Centro del mando puedes volver a elegir el modo Escritorio."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "SI ALGO NO RESPONDE",
+          "Abre el Centro del mando y mira la conexión y el modo efectivo mientras la aplicación que quieres controlar tiene el foco."
+        ]
+      }
+    ]
+  },
+  "3": {
+    "tag": "v3.0.0-alpha.1",
+    "key": "F9",
+    "pages": [
+      {
+        "nav": "Superficie",
+        "title": "ICONOS EN EL ESCRITORIO",
+        "description": "Primera alfa de V3. Una superficie de Quickshell por monitor para archivos y accesos.",
+        "sections": [
+          {
+            "heading": "MOSTRAR LOS ICONOS",
+            "rows": [
+              [
+                "Abre el gestor",
+                "En Nexus selecciona Desktop → Desktop Manager → Iconos del escritorio. Pulsa Mostrar iconos para abrir la superficie en esta sesión."
+              ],
+              [
+                "Dónde aparecen",
+                "Los iconos quedan por encima del fondo y por debajo de las ventanas. Respetan el espacio de las barras y la orientación de cada salida."
+              ],
+              [
+                "Ocultar los iconos",
+                "Pulsa Ocultar iconos en el mismo panel. Se cierran la superficie y el observador. La distribución queda guardada para la próxima apertura."
+              ]
+            ]
+          },
+          {
+            "heading": "QUÉ PUEDE APARECER",
+            "rows": [
+              [
+                "Archivos físicos",
+                "La superficie lee el Escritorio configurado en XDG. Muestra archivos, carpetas, enlaces y miniaturas disponibles."
+              ],
+              [
+                "Accesos virtuales",
+                "Crea accesos a una aplicación instalada, una ruta o una web. Quitar el acceso elimina su referencia y conserva el destino."
+              ],
+              [
+                "Papelera y unidades",
+                "El inventario incluye la papelera y las unidades montadas que anuncia GIO. Los cambios se reflejan en las superficies abiertas."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "RUTA EN NEXUS",
+          "Desktop  →  Desktop Manager  →  Iconos del escritorio  →  Mostrar iconos"
+        ]
+      },
+      {
+        "nav": "Organización",
+        "title": "ORDENAR LOS ICONOS",
+        "description": "Seleccionar, mover y adaptar cada salida desde el menú de un icono.",
+        "sections": [
+          {
+            "heading": "SELECCIÓN Y MOVIMIENTO",
+            "rows": [
+              [
+                "Clic y Ctrl + clic",
+                "El clic selecciona un elemento. Mantén Ctrl para añadir o quitar más elementos antes de mover el conjunto."
+              ],
+              [
+                "Selección por rectángulo",
+                "Abre Organizar iconos en el gestor o Seleccionar por rectángulo en el menú contextual. Arrastra sobre el fondo y pulsa Esc para salir en esa pantalla."
+              ],
+              [
+                "Posición y cuadrícula",
+                "Arrastra el icono hasta el lugar elegido. El menú alterna el ajuste a cuadrícula y el movimiento libre. En Propiedades puedes bloquear su posición."
+              ]
+            ]
+          },
+          {
+            "heading": "APARIENCIA Y ARCHIVOS",
+            "rows": [
+              [
+                "Estilo por monitor",
+                "Cada pantalla hereda su paleta. Propiedades y apariencia permite cambiar tamaño, color de texto e imagen, y ocultar un icono en esa salida."
+              ],
+              [
+                "Abrir o añadir",
+                "Haz doble clic para abrir un elemento. Con el botón derecho puedes añadir un acceso. Arrastrar una ruta local desde Thunar permite crear una referencia."
+              ],
+              [
+                "Operaciones físicas",
+                "Copiar, cortar, pegar o enviar a la papelera actúa sobre archivos. Antes de confirmar, comprueba si el elemento es un archivo o un acceso virtual."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "VOLVER A ENCONTRAR UN ICONO",
+          "Entra en Organizar iconos. En el monitor correspondiente, abre el menú y selecciona Mostrar iconos ocultos."
+        ]
+      },
+      {
+        "nav": "Estado de la alfa",
+        "title": "ALCANCE DE LA ALFA",
+        "description": "Qué puedes recuperar y qué se comprobó en la primera publicación de V3.",
+        "sections": [
+          {
+            "heading": "GUARDAR LA DISTRIBUCIÓN",
+            "rows": [
+              [
+                "Consultar",
+                "layouts status informa de la superficie y de la copia anterior. layouts preview muestra el inventario y los estilos efectivos por monitor."
+              ],
+              [
+                "Exportar e importar",
+                "layouts export genera JSON. Guarda ese archivo si quieres conservar una distribución. layouts import lee una distribución guardada."
+              ],
+              [
+                "Recuperar el último cambio",
+                "layouts recover recupera la distribución anterior a la última edición. Para deshacer una operación física de archivo, usa el gestor de archivos o la papelera."
+              ]
+            ]
+          },
+          {
+            "heading": "ESTADO PUBLICADO",
+            "rows": [
+              [
+                "Probado en la primera alfa",
+                "Pasaron 69 pruebas de Python y 14 scripts de integración. La superficie se comprobó en tres salidas reales, incluida la vertical."
+              ],
+              [
+                "Pantalla completa",
+                "Una ventana Wayland a pantalla completa cubrió los iconos en una salida virtual de prueba. La validación con una partida real quedó pendiente."
+              ],
+              [
+                "Fases siguientes",
+                "El siguiente paso previsto son los grupos de iconos. Widget Studio, los perfiles contextuales y las automatizaciones figuran en la hoja de ruta."
+              ]
+            ]
+          }
+        ],
+        "example": [
+          "EXPORTAR DESDE LA CARPETA DEL PROYECTO",
+          "./desktopctl layouts export > distribucion.json"
+        ]
+      }
+    ]
+  }
+}

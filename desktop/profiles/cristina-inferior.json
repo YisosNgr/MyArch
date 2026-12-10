@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "cristina-inferior",
+  "name": "Cristina inferior",
+  "components": {
+    "palette": "cristina"
+  },
+  "overrides": {
+    "bar_edge": "bottom"
+  }
+}

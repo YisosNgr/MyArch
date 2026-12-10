@@ -1,0 +1,212 @@
+#!/usr/bin/python3
+"""Keep a media window associated with its Steam shortcut."""
+
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path.home() / ".local/lib/steam-multimedia"))
+from media_chord import wait_for_close
+
+
+APPS = {
+    "youtube": ("--user", "rocks.shy.VacuumTube", ("vacuumtube",), ("--fullscreen", "--ozone-platform=wayland")),
+    "spotify": ("--user", "com.spotify.Client", ("spotify",), ()),
+    "zen": (None, "/usr/bin/zen-browser", ("zen", "zen-browser"), ("--new-window", "about:newtab")),
+    "stremio": ("--system", "com.stremio.Stremio", ("stremio",), ()),
+}
+ADDRESS = re.compile(r"0x[0-9a-f]+")
+SPOTIFY_COMMAND = '''
+flags=()
+if [[ -f "$XDG_CONFIG_HOME/spotify-flags.conf" ]]; then
+    mapfile -t flags < <(grep -v '^#' "$XDG_CONFIG_HOME/spotify-flags.conf")
+fi
+exec env PULSE_PROP_application.icon_name=com.spotify.Client \
+    LD_PRELOAD=/app/lib/spotify-preload.so /app/extra/bin/spotify "${flags[@]}" "$@"
+'''
+
+
+class Cancelled(Exception):
+    pass
+
+
+def hypr_data(command):
+    return json.loads(subprocess.check_output(["hyprctl", "-j", command], timeout=3))
+
+
+def windows_for(classes):
+    return [window for window in hypr_data("clients") if window.get("mapped") and
+            any(window.get(field, "").casefold() in classes for field in ("class", "initialClass"))]
+
+
+def philips_workspace():
+    # Match the monitor by its model, so a change of cable or output name is harmless.
+    monitor = next((item for item in hypr_data("monitors")
+                    if "34M2C3500L" in item.get("description", "").split()), None)
+    if monitor is None:
+        return None
+    for window in hypr_data("clients"):
+        if (window.get("monitor") == monitor["id"] and window.get("mapped")
+                and window.get("class", "").casefold() == "steam"
+                and any("big picture" in window.get(field, "").casefold()
+                        for field in ("title", "initialTitle"))
+                and window["workspace"]["id"] > 0):
+            return window["workspace"]["id"]
+    workspace = monitor["activeWorkspace"]["id"]
+    return workspace if workspace > 0 else None
+
+
+def show_fullscreen(window, classes):
+    address = window["address"]
+    target = philips_workspace()
+    if target is not None and window["workspace"]["id"] != target:
+        window_action(address, f'hl.dispatch(hl.dsp.window.move({{window=w, workspace="{target}", follow=false}}))')
+        window = next((item for item in windows_for(classes) if item["address"] == address), window)
+    window_action(address, "hl.dispatch(hl.dsp.focus({window=w}))")
+    if window.get("fullscreen") != 2:
+        window_action(address, 'hl.dispatch(hl.dsp.window.fullscreen({window=w, mode="fullscreen"}))')
+
+
+def window_action(address, statement):
+    if not ADDRESS.fullmatch(address):
+        raise ValueError("Dirección de ventana inválida")
+    code = 'local w=hl.get_window("address:' + address + '"); if w then ' + statement + ' end'
+    subprocess.run(["hyprctl", "eval", code], check=True, timeout=3)
+
+
+def close_if_focused(address):
+    current = json.loads(subprocess.check_output(["hyprctl", "-j", "activewindow"], timeout=3))
+    if current.get("address") == address:
+        window_action(address, "hl.dispatch(hl.dsp.window.close({window=w}))")
+
+
+def monitor(app):
+    installation, app_id, aliases, arguments = APPS[app]
+    classes = {app_id.casefold(), *aliases}
+    path = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / os.environ["HYPRLAND_INSTANCE_SIGNATURE"] / ".socket2.sock"
+    process = captured = None
+    with socket.socket(socket.AF_UNIX) as events, tempfile.TemporaryFile() as instance_file:
+        events.connect(str(path))
+        events.settimeout(0.35)
+        windows = windows_for(classes)
+        previous_addresses = set()
+        if installation is None:
+            previous_addresses = {window["address"] for window in windows}
+            windows = []
+            # Use the graphical session's browser environment outside Steam Runtime.
+            process = subprocess.Popen(
+                ["/usr/bin/systemd-run", "--user", "--wait", "--collect", "--quiet",
+                 "--slice=app.slice", "--property=Type=exec", app_id, *arguments],
+            )
+        elif not windows:
+            descriptor = instance_file.fileno()
+            options = []
+            if app == "spotify":
+                options = ["--command=/bin/bash", "--nosocket=x11", "--nosocket=fallback-x11"]
+                arguments = ("-c", SPOTIFY_COMMAND, "spotify", "--ozone-platform=wayland", *arguments)
+            environment = os.environ.copy()
+            environment.pop("LD_PRELOAD", None)
+            if app == "youtube":
+                options = ["--nosocket=x11", "--nosocket=fallback-x11"]
+                environment.pop("DISPLAY", None)
+            flatpak = ["/usr/bin/flatpak", "run", installation]
+            if app == "spotify":
+                # Spotify fails early inside Steam Linux Runtime. Keep this
+                # tracked wrapper, but start Spotify from the user session.
+                runner = ["/usr/bin/systemd-run", "--user", "--wait", "--pipe", "--quiet",
+                          "--collect", "--slice=app.slice", "--property=Type=exec",
+                          "--expand-environment=no", "--setenv=XDG_SESSION_TYPE=wayland"]
+                runner.extend(f"--setenv={key}={value}" for key in ("SteamGameId", "SteamAppId")
+                              if (value := environment.get(key, "")).isdecimal())
+                process = subprocess.Popen(
+                    [*runner, "/bin/sh", "-c", 'exec 3>&1; exec "$@"', "spotify",
+                     *flatpak, "--instance-id-fd=3", *options, app_id, *arguments],
+                    stdout=instance_file, stdin=subprocess.DEVNULL, env=environment,
+                )
+            else:
+                process = subprocess.Popen(
+                    [*flatpak, f"--instance-id-fd={descriptor}", *options, app_id, *arguments],
+                    pass_fds=(descriptor,), env=environment,
+                )
+        deadline = time.monotonic() + 32
+        try:
+            while not windows and time.monotonic() < deadline:
+                try:
+                    if not events.recv(32768):
+                        raise RuntimeError("Hyprland cerró la conexión de eventos")
+                except TimeoutError:
+                    pass
+                windows = [window for window in windows_for(classes)
+                           if window["address"] not in previous_addresses]
+                if process and process.poll() not in {None, 0}:
+                    raise RuntimeError(f"{app_id} terminó con código {process.returncode}")
+            if not windows:
+                raise RuntimeError(f"No apareció la ventana de {app_id}")
+
+            captured = windows[0]["address"]
+            show_fullscreen(windows[0], classes)
+            print(f"{app_id} activo en Steam", flush=True)
+
+            events.settimeout(None)
+            wait_for_close(events, captured, lambda target: any(
+                window["address"] == target for window in windows_for(classes)
+            ), close_if_focused)
+        except Cancelled:
+            if captured and any(window["address"] == captured for window in windows_for(classes)):
+                window_action(captured, "hl.dispatch(hl.dsp.window.close({window=w}))")
+        finally:
+            if process:
+                try:
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    pass
+                instance_file.seek(0)
+                instance = instance_file.readline(64).decode(errors="replace").strip()
+                if instance.isdecimal():
+                    # Target only the sandbox started by this shortcut.
+                    subprocess.run(["flatpak", "kill", instance], check=False, timeout=4,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if process.poll() is None:
+                    process.terminate()
+                    try:
+                        process.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+
+
+def cancel(_signal, _frame):
+    raise Cancelled
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("app", choices=APPS)
+    options = parser.parse_args()
+    signal.signal(signal.SIGTERM, cancel)
+    signal.signal(signal.SIGINT, cancel)
+    try:
+        lock_path = Path(os.environ["XDG_RUNTIME_DIR"]) / f"steam-media-{options.app}.lock"
+        with lock_path.open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return 0
+            monitor(options.app)
+    except (OSError, KeyError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        print(f"Multimedia de Steam: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

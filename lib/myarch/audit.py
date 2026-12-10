@@ -8,6 +8,7 @@ import platform
 import re
 import shutil
 from .discovery import package_metadata, lua_graph, visual_resources, desktop_runtime
+from .snapshot_paths import DESKTOP_HELPERS
 from .common import (ROOT, HOME, CONFIG, now, run, atomic_json, atomic_bytes,
                      local_path, record_file, sensitive)
 
@@ -17,7 +18,8 @@ CONFIG_NAMES = ['hypr', 'caelestia', 'quickshell', 'fish', 'fastfetch', 'nvim', 
                 'kitty', 'alacritty', 'ghostty', 'starship.toml', 'fuzzel', 'rofi', 'wofi',
                 'waybar', 'mako', 'swaync', 'gtk-3.0/settings.ini', 'gtk-4.0/settings.ini',
                 'qt5ct', 'qt6ct', 'Kvantum', 'qtengine', 'tmux', 'zellij', 'MangoHud',
-                'gamemode.ini', 'wireplumber', 'pipewire', 'xdg-desktop-portal',
+                'desktop-engine', 'steam-big-picture', 'Thunar', 'gtk-3.0/gtk.css', 'gtk-4.0/gtk.css',
+                'gtk-3.0/thunar.css', 'gtk-4.0/thunar.css', 'gamemode.ini', 'wireplumber', 'pipewire', 'xdg-desktop-portal',
                 'systemd/user', 'autostart', 'sunshine/sunshine.conf', 'Code/User/settings.json',
                 'Code/User/keybindings.json', 'VSCodium/User/settings.json', 'fontconfig']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'cache', '.cache', 'lazy', 'plugged',
@@ -217,6 +219,10 @@ class Audit:
         for name in ['.gitconfig', '.tmux.conf', '.bashrc', '.bash_profile']:
             if (HOME / name).exists():
                 files.append(HOME / name)
+        for relative in DESKTOP_HELPERS:
+            path = HOME / relative
+            if path.is_file() or path.is_symlink():
+                files.append(path)
         entries = [record_file(p) for p in sorted(set(files))]
         graph, refs, variables = lua_graph(entries), [], {}
         by_source = {e['source']: e for e in entries}
@@ -257,6 +263,8 @@ class Audit:
                 risk.append('quickshell_local_shell_review')
             if p.suffix == '.lua':
                 risk.append('lua_dynamic_dependency_review')
+            if any(p == HOME / name for name in DESKTOP_HELPERS):
+                risk.append('desktop_integration_manual_review')
             e['risks'] = risk
             e['restore'] = 'manual_review' if risk else 'portable_candidate'
             e['features'] = sorted(set(re.findall(r'^\s*(bind\w*|windowrule\w*|workspace|exec-once|animation|source|env|monitor)\s*=', text, re.M)))

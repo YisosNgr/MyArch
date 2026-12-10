@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+case "${1-}" in
+    aphex|rhcp|original|anterior|mocha) style=$1 ;;
+    *) printf 'Uso: estilo-terminal aphex|rhcp|original|anterior|mocha\n' >&2; exit 2 ;;
+esac
+
+profiles="$HOME/.local/share/myarch/terminal-foot"
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}
+
+install -d -- "$config/foot" "$config/fish/functions" "$config/hypr/hyprland"
+install -m 644 -- "$profiles/$style/foot.ini" "$config/foot/foot.ini"
+install -m 644 -- "$profiles/$style/fish_prompt.fish" "$config/fish/functions/fish_prompt.fish"
+install -m 644 -- "$profiles/$style/fish_greeting.fish" "$config/fish/functions/fish_greeting.fish"
+install -m 644 -- "$profiles/$style/foot_appearance.lua" "$config/hypr/hyprland/foot_appearance.lua"
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ] && [ -f "$config/hypr/hyprland/rules.lua" ]; then
+    hyprctl reload >/dev/null
+fi
+printf 'Estilo %s aplicado. Abre una terminal nueva para verlo.\n' "$style"

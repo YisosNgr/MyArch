@@ -1,0 +1,22 @@
+QWidget { color: #cdd6f4; font-family: "Adwaita Sans", sans-serif; font-size: 13px; }
+#controls, #contentBody, QScrollArea { background: #11111b; border: 0; }
+#sidebar { background: #181825; border-right: 1px solid #313244; border-top: 2px solid #cba6f7; }
+#section { background: #1e1e2e; border: 1px solid #313244; border-radius: 12px; }
+#title { font-size: 31px; font-weight: 850; }
+#brand { font-size: 25px; font-weight: 850; }
+#eyebrow, #sectionTitle { color: #cba6f7; font-weight: 700; font-size: 11px; }
+#subtitle { color: #bac2de; }
+#hint { color: #a6adc8; font-size: 12px; }
+#separator { background: #313244; max-height: 1px; min-height: 1px; }
+#key, #eyebrow, #sectionTitle { font-family: "JetBrainsMono Nerd Font", monospace; }
+#key { background: #313244; border: 1px solid #45475a; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 700; }
+#key[last="true"] { color: #cba6f7; }
+QPushButton { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 10px; text-align: left; }
+QPushButton:hover, QPushButton:checked { background: #313244; color: #e6e9ff; }
+QPushButton:checked { border-left: 2px solid #cba6f7; }
+QPushButton:focus { border-color: #b4befe; }
+#close { background: #1e1e2e; border: 1px solid #45475a; font-size: 17px; padding: 3px 9px; }
+#close:hover { background: #313244; }
+QScrollBar:vertical { width: 7px; background: transparent; margin: 0; }
+QScrollBar::handle:vertical { background: #585b70; border-radius: 3px; min-height: 25px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }

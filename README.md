@@ -2,6 +2,20 @@
 
 **Personal Arch Linux Environment**
 
+## Dotfiles de mi escritorio · 10 de diciembre de 2026
+
+El [perfil de escritorio](desktop/README.md) contiene mi configuración de Hyprland, Caelestia, terminal, aplicaciones y mando. F7, F8 y F9 abren las guías nativas de Desktop Engine V1, V2 y V3. F10 abre los controles del escritorio. Una segunda pulsación cierra cada ventana.
+
+Para preparar el perfil en un directorio nuevo desde el clon:
+
+```bash
+./scripts/stage-desktop.sh "$PWD/staging-publico"
+```
+
+Para reconstruir también el shell personalizado y Nexus se puede pasar el checkout privado de Desktop Engine como segundo argumento. [Dependencias, perfiles por monitor y activación](desktop/README.md).
+
+## Inventario y recuperación privada
+
 Inventario, captura privada y reconstrucción revisable de un Arch Linux existente. La instalación auditada es la fuente de verdad. El punto de entrada es `./installer.sh`.
 
 ```bash
@@ -60,7 +74,7 @@ Desktop Engine puede viajar en el bundle junto con los temas y perfiles personal
 
 Los manifiestos, configuraciones, recursos, informes, cachés, journals y backups están excluidos de Git. El escáner descarta nombres sensibles, historiales, claves privadas y posibles credenciales. Es una defensa heurística: revisa los datos antes de compartirlos. Los backups de archivos preexistentes en destino pueden contener secretos y siempre son privados. No hagas `git add -f` de estas carpetas sin revisión.
 
-El código y las políticas se conservan en Git; los bundles privados conservan tu entorno. Las actualizaciones del inventario son explícitas: `audit`, `capture`, `compare`, revisión y nuevo bundle. No hay sincronización automática ni pushes.
+Git contiene el perfil público revisado de `desktop/`, el código del instalador y sus políticas. Los bundles privados conservan los objetos de recuperación de cada captura. Las actualizaciones del inventario son explícitas: `audit`, `capture`, `compare`, revisión y nuevo bundle. No hay sincronización automática ni pushes.
 
 ## Verificación y límites
 

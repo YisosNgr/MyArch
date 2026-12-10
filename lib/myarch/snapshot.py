@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import os
 import re
+from .snapshot_paths import DESKTOP_HELPERS
 from .resources import capture_references, verify_resources
 from .desktop_engine import capture_project, project_resource
 from .common import (ROOT, HOME, CONFIG, now, digest, atomic_json, atomic_bytes,
@@ -16,6 +17,8 @@ def logical_path(path):
     for prefix, root in [('state', HOME/'.local/state/caelestia')]:
         if path.is_relative_to(root):
             return prefix+'/caelestia/'+str(path.relative_to(root))
+    if path.is_relative_to(HOME) and path.relative_to(HOME).as_posix() in DESKTOP_HELPERS:
+        return 'home/' + path.relative_to(HOME).as_posix()
     if path.parent == HOME and path.name in {'.gitconfig', '.tmux.conf', '.bashrc', '.bash_profile'}:
         return 'home/'+path.name
     raise ValueError('Source is not in a recognized configuration root')

@@ -1,5 +1,11 @@
 # Estado de la captura de Arch Linux
 
+## Referencia actual · 10 de diciembre de 2026
+
+La auditoría local registra 1.231 paquetes, 169 explícitos. La captura privada contiene 694 entradas de configuración y 10 recursos, incluidos Desktop Engine y los tres PDF. El bundle pasó verificación de hashes. El perfil público se reconstruyó en un directorio aislado. Consulta [el escritorio publicado](../desktop/README.md) y su inventario reproducible.
+
+## Captura histórica de noviembre
+
 La captura del 17 de noviembre de 2026 registra **1.192 paquetes**, **342 archivos de configuración** y **6 recursos privados de referencia**.
 
 Los paquetes instalados y sus versiones coinciden con el inventario del 16 de noviembre. La captura incorpora 290 archivos de la configuración local de Caelestia para Quickshell y cinco configuraciones modificadas. La auditoría omite las copias de trabajo del escritorio.

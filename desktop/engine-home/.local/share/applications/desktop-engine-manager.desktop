@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Manager
+Comment=Previsualizar y gestionar temas para Caelestia
+Exec=/bin/sh -c "exec ~/.local/share/myarch/desktop-engine-runtime/desktop-manager"
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=false

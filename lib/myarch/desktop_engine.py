@@ -12,9 +12,10 @@ from .common import atomic_bytes, digest, read_json, sensitive
 from .resources import resource_path
 
 KIND = 'desktop_engine_project'
-PROJECT_DIRS = {'desktop_engine', 'ui', 'collection', 'integration', 'tools', 'tests', 'docs'}
+PROJECT_DIRS = {'desktop_engine', 'ui', 'collection', 'integration', 'tools', 'tests', 'docs', 'controller', 'licenses'}
 PROFILES = 'myarch-profiles.json'
-ROOT_FILES = {'desktopctl', 'desktop-manager', 'README.md', 'LICENSE', '.gitignore'}
+ROOT_FILES = {'desktopctl', 'desktop-manager', 'README.md', 'LICENSE', '.gitignore', 'CHANGELOG.md', 'PROGRESS.md', 'ROADMAP.md',
+              'TESTING.md', 'PERFORMANCE.md', 'KNOWN_ISSUES.md'}
 REQUIRED = {'desktopctl', 'desktop-manager', 'desktop_engine/cli.py', 'ui/shell.qml'}
 SKIP_DIRS = {'.git', '__pycache__', '.pytest_cache', '.venv', 'node_modules'}
 ARCHIVE_LIMIT = 256 * 1024 * 1024
@@ -49,7 +50,8 @@ def project_files(source):
                 yield path
             continue
         for parent, directories, files in os.walk(path, followlinks=False):
-            directories[:] = sorted(set(directories) - SKIP_DIRS)
+            directories[:] = sorted(d for d in directories if d not in SKIP_DIRS
+                                    and not (Path(parent) == source / 'integration' and d.startswith('staged-caelestia')))
             for child in directories + files:
                 if (Path(parent) / child).is_symlink():
                     raise ValueError(f'Desktop Engine source contains a link: {child}')

@@ -1,0 +1,7 @@
+# ID del mando que reporta Linux, no el ID del receptor o el adaptador Bluetooth.
+xbox_usb_ids = [
+    "045e:028e", "045e:02d1", "045e:02dd", "045e:02e0", "045e:02e3",
+    "045e:02ea", "045e:02fd", "045e:0b00", "045e:0b05", "045e:0b0a",
+    "045e:0b0c", "045e:0b12", "045e:0b13", "045e:0b20", "045e:0b22",
+]
+debounce_seconds = 0.9

@@ -1,0 +1,1 @@
+-- Foot usa la regla general de Hyprland.

@@ -21,6 +21,10 @@ def capture_references(applications):
     for p in [HOME/'.local/state/caelestia/wallpaper/path.txt',HOME/'.local/state/caelestia/dots-state.json',Path('/etc/sddm.conf')]:
         if p.is_file() and not p.is_symlink():
             paths.append((p,'reference_configuration','configuration_review'))
+    for version in (1, 2, 3):
+        guide = HOME / '.local/share/desktop-engine/guias' / f'Desktop-Engine-V{version}.pdf'
+        if guide.is_file() and not guide.is_symlink():
+            paths.append((guide, 'desktop_engine_guide', 'private_reference'))
     themes=[]
     for lines in applications.get('sddm',{}).values():
         for line in lines:

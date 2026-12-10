@@ -1,0 +1,18 @@
+{
+    "appearance": {
+        "transparency": {
+            "enabled": false
+        }
+    },
+    "general": {
+        "idle": {
+            "timeouts": [
+                {
+                    "timeout": 2700,
+                    "idleAction": "lock",
+                    "enabled": true
+                }
+            ]
+        }
+    }
+}

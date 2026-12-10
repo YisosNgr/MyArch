@@ -1,0 +1,374 @@
+#!/usr/bin/python3
+"""Install or remove the local multimedia shortcuts for Steam."""
+
+import argparse
+from datetime import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+import zlib
+
+import vdf
+
+
+HOME = Path.home()
+STEAM = HOME / ".steam/steam"
+DATA = HOME / ".local/share/steam-multimedia"
+LAUNCHER = HOME / ".local/bin/steam-media"
+APPS = {"YouTube": "youtube", "Spotify": "spotify", "Stremio": "stremio", "Zen": "zen"}
+COLLECTION = "Multimedia"
+KEY = "user-collections.from-tag-Multimedia"
+ID_MASK = 0xFFFFFFFF
+
+
+def steam_closed():
+    result = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "steam"], capture_output=True)
+    if result.returncode == 0:
+        raise SystemExit("Cierra Steam por completo antes de modificar su biblioteca.")
+    if result.returncode != 1:
+        raise SystemExit("No se pudo determinar si Steam está cerrado.")
+
+
+def vdf_text(path):
+    if not path.exists():
+        return vdf.VDFDict()
+    return vdf.loads(path.read_text(encoding="utf-8-sig"), mapper=vdf.VDFDict, merge_duplicate_keys=False)
+
+
+def vdf_bytes(data):
+    return vdf.dumps(data, pretty=True).encode()
+
+
+def set_value(mapping, key, value):
+    if isinstance(mapping, vdf.VDFDict) and key in mapping:
+        mapping.remove_all_for(key)
+    mapping[key] = value
+
+
+def json_bytes(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
+
+
+def apply(path, payload, mode=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if mode is None:
+        mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        temporary = Path(file.name)
+        file.write(payload)
+    temporary.chmod(mode)
+    temporary.replace(path)
+
+
+def seed_profile(name):
+    browser = name == "Zen"
+    desktop = name in {"Spotify", "Zen"}
+    seed = ("controller_base/templates/controller_xboxone_wasd.vdf" if desktop else
+            "controller_base/templates/controller_xboxone_gamepad_joystick.vdf")
+    config = vdf_text(STEAM / seed)
+    mapping = config["controller_mappings"]
+    set_value(mapping, "game", name)
+    set_value(mapping, "title", f"{name} · Multimedia")
+    set_value(mapping, "description", "Navegación multimedia. Mantén Vista + Menú para volver a Big Picture.")
+    for key in ("localization", "creator"):
+        if key in mapping:
+            del mapping[key]
+    groups = {g["id"]: g for g in mapping.get_all_for("group")}
+
+    def bind(group, button, *keys, press="Full_Press", settings=None):
+        inputs = groups[group].setdefault("inputs", vdf.VDFDict())
+        button = next((existing for existing in inputs if existing.casefold() == button.casefold()), button)
+        activators = inputs.setdefault(button, vdf.VDFDict()).setdefault("activators", vdf.VDFDict())
+        values = vdf.VDFDict([("binding", key) for key in keys])
+        set_value(activators, press, {"bindings": values})
+        if settings:
+            activators[press]["settings"] = settings
+
+    switches = "6" if desktop else "7"
+    if desktop:
+        for button, key in (("button_a", "ENTER"), ("button_b", "ESCAPE")):
+            bind("0", button, f"key_press {key}")
+        if browser:
+            bind("0", "button_b", "key_press LEFT_ALT", "key_press LEFT_ARROW")
+        bind("0", "button_x", "key_press LEFT_CONTROL", "key_press L" if browser else "key_press K",
+             settings={"interruptable": "1"})
+        bind("0", "button_x", "controller_action SHOW_KEYBOARD",
+             press="Long_Press", settings={"long_press_time": "720"})
+        if browser:
+            bind("0", "button_y", "mouse_button RIGHT")
+        else:
+            bind("0", "button_y", "key_press LEFT_ALT", "key_press J")
+        for suffix, key in (("north", "UP"), ("south", "DOWN"), ("east", "RIGHT"), ("west", "LEFT")):
+            bind("7", f"dpad_{suffix}", f"key_press {key}_ARROW")
+        if browser:
+            bind(switches, "left_bumper", "key_press LEFT_CONTROL", "key_press LEFT_SHIFT", "key_press TAB")
+            bind(switches, "right_bumper", "key_press LEFT_CONTROL", "key_press TAB")
+            bind(switches, "button_menu", "key_press LEFT_ALT", "key_press F")
+        else:
+            bind(switches, "left_bumper", "key_press LEFT_SHIFT", "key_press TAB")
+            bind(switches, "right_bumper", "key_press TAB")
+            bind(switches, "button_menu", "key_press LEFT_CONTROL", "key_press COMMA")
+            bind(switches, "button_menu", "key_press LEFT_ALT", "key_press LEFT_SHIFT", "key_press 1",
+                 press="Long_Press", settings={"long_press_time": "720"})
+        for button in ("button_back_left_upper", "button_back_left",
+                       "button_back_right_upper", "button_back_right", "button_capture"):
+            if button in groups[switches]["inputs"]:
+                del groups[switches]["inputs"][button]
+        if browser:
+            bind("4", "edge", "mouse_button RIGHT")
+            bind("5", "edge", "mouse_button LEFT")
+        else:
+            for number, action in (("4", "PREV_TRACK"), ("5", "NEXT_TRACK")):
+                bind(number, "edge", f"key_press {action}")
+        set_value(groups["3"], "mode", "joystick_mouse")
+        set_value(groups["3"], "inputs", vdf.VDFDict())
+        set_value(groups["3"], "settings", {"sensitivity": "75"})
+        bind("3", "click", "mouse_button LEFT")
+        bind("3", "click", "key_press SPACE", press="Long_Press", settings={"long_press_time": "720"})
+        set_value(groups["9"], "mode", "dpad")
+        set_value(groups["9"], "inputs", vdf.VDFDict())
+        set_value(groups["9"], "settings", {"deadzone": "4500"})
+        scroll = (("north", "mouse_wheel SCROLL_UP"), ("south", "mouse_wheel SCROLL_DOWN"))
+        if not browser:
+            scroll += (("west", "key_press VOLUME_DOWN"), ("east", "key_press VOLUME_UP"))
+        for direction, action in scroll:
+            bind("9", f"dpad_{direction}", action, settings={"hold_repeats": "1", "repeat_rate": "170"})
+    elif name == "Stremio":
+        bind("0", "button_x", "controller_action SHOW_KEYBOARD",
+             press="Long_Press", settings={"long_press_time": "850"})
+    return vdf_bytes(config)
+
+
+def database(path):
+    return vdf.binary_loads(path.read_bytes()) if path.exists() else {"shortcuts": {}}
+
+
+def shortcut_id(exe, name):
+    number = zlib.crc32((exe + name).encode()) | 0x80000000
+    return number - 0x100000000
+
+
+def shortcuts(path, user_config):
+    db = database(path)
+    entries = db.setdefault("shortcuts", {})
+    ids, created = {}, []
+    for name, slug in APPS.items():
+        candidates = [record for record in entries.values() if
+                      record.get("AppName", record.get("appname", "")).casefold() == name.casefold()]
+        if len(candidates) > 1:
+            raise SystemExit(f"Hay varios accesos de {name} en Steam.")
+        if candidates:
+            record = candidates[0]
+            if str(LAUNCHER) not in record.get("Exe", ""):
+                raise SystemExit(f"Ya existe un acceso distinto para {name}; se conserva.")
+        else:
+            exe = f'"{LAUNCHER}"'
+            appid = shortcut_id(exe, name)
+            if any(record.get("appid") == appid for record in entries.values()):
+                raise SystemExit(f"El identificador de {name} ya está ocupado.")
+            record = {
+                "appid": appid, "AppName": name, "Exe": exe, "StartDir": f'"{LAUNCHER.parent}"',
+                "icon": str(user_config / "grid" / f"{appid & ID_MASK}_icon.png"),
+                "ShortcutPath": "", "LaunchOptions": slug, "IsHidden": 0, "AllowDesktopConfig": 1,
+                "AllowOverlay": 1, "OpenVR": 0, "Devkit": 0, "DevkitGameID": "",
+                "DevkitOverrideAppID": 0, "LastPlayTime": 0, "FlatpakAppID": "", "tags": {},
+            }
+            index = max((int(key) for key in entries), default=-1) + 1
+            entries[str(index)] = record
+            created.append(appid & ID_MASK)
+        tags = record.setdefault("tags", {})
+        if COLLECTION not in tags.values():
+            tags[str(max((int(key) for key in tags), default=-1) + 1)] = COLLECTION
+        ids[name] = record["appid"] & ID_MASK
+    return db, ids, created
+
+
+def cloud_collection(path, ids, remove=False, key=None):
+    rows = json.loads(path.read_bytes())
+    previous = None
+    for index, (candidate, record) in enumerate(rows):
+        if not candidate.startswith("user-collections.") or not record.get("value"):
+            continue
+        value = json.loads(record["value"])
+        if value.get("name") == COLLECTION and (key is None or candidate == key):
+            previous = (index, candidate, record, value)
+            break
+    if remove and previous is None:
+        return rows, KEY, False
+    index, key, record, group = previous or (None, KEY, {}, {
+        "id": KEY.removeprefix("user-collections."), "name": COLLECTION, "added": [], "removed": [],
+    })
+    if remove:
+        group["added"] = [app_id for app_id in group["added"] if int(app_id) not in ids]
+        if not group["added"] and not group["removed"] and key == KEY:
+            rows.pop(index)
+            return rows, key, True
+    else:
+        group["added"] = list(dict.fromkeys([*group["added"], *ids]))
+        group["removed"] = [app_id for app_id in group["removed"] if int(app_id) not in ids]
+    version = max((int(item.get("version", 0)) for _, item in rows
+                   if str(item.get("version", 0)).isdigit()), default=0) + 1
+    new = {**record, "key": key, "timestamp": int(time.time()),
+           "value": json.dumps(group, ensure_ascii=False, separators=(",", ":")), "version": str(version)}
+    if index is None:
+        rows.append([key, new])
+    else:
+        rows[index][1] = new
+    return rows, key, previous is not None
+
+
+def install(stage):
+    if (DATA / "manifest.json").exists():
+        raise SystemExit("La integración ya está instalada.")
+    users = [config.parent.name for config in (STEAM / "userdata").glob("*/config")
+             if (config / "localconfig.vdf").is_file() and (config / "cloudstorage/cloud-storage-namespace-1.json").is_file()]
+    if len(users) != 1:
+        raise SystemExit("No se pudo identificar una única biblioteca de Steam.")
+    user = users[0]
+    base = STEAM / "userdata" / user / "config"
+    cloud = base / "cloudstorage/cloud-storage-namespace-1.json"
+    shortcut_file = base / "shortcuts.vdf"
+    local_file = base / "localconfig.vdf"
+    controller = STEAM / "steamapps/common/Steam Controller Configs" / user / "config"
+    configset = controller / "configset_controller_xboxone.vdf"
+    serial_pattern = (controller / "configset_45e-b00-154cc05e.vdf")
+    sets = [configset] + ([serial_pattern] if serial_pattern.exists() else [])
+    db, ids, created = shortcuts(shortcut_file, base)
+    collection, collection_key, previously_present = cloud_collection(cloud, ids.values())
+    local = vdf_text(local_file)
+    switches = local["UserLocalConfigStore"].setdefault("apps", vdf.VDFDict())
+
+    writes = {shortcut_file: vdf.binary_dumps(db), cloud: json_bytes(collection)}
+    new_files = {LAUNCHER: (stage / "steam-media").read_bytes()}
+    for name, slug in APPS.items():
+        app_id = ids[name]
+        set_value(switches.setdefault(str(app_id), vdf.VDFDict()), "UseSteamControllerConfig", "2")
+        new_files[controller / slug / "multimedia_xboxone.vdf"] = seed_profile(name)
+        for filename, suffix in (("vertical.jpg", "p.jpg"), ("horizontal.jpg", ".jpg"),
+                                 ("hero.jpg", "_hero.jpg"), ("logo.png", "_logo.png"), ("icon.png", "_icon.png")):
+            new_files[base / "grid" / f"{app_id}{suffix}"] = (stage / "art" / slug / filename).read_bytes()
+
+    for path in sets:
+        settings = vdf_text(path)
+        selected = settings.setdefault("controller_config", vdf.VDFDict())
+        for name, slug in APPS.items():
+            for key in (slug, str(ids[name])):
+                set_value(selected, key, {"template": f"CLOUD_{slug}/multimedia_xboxone"})
+        writes[path] = vdf_bytes(settings)
+    writes[local_file] = vdf_bytes(local)
+
+    present = [str(path) for path in new_files if path.exists()]
+    if present:
+        raise SystemExit("Ya existen estos recursos: " + ", ".join(present))
+    backup = DATA / "backup" / datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup.mkdir(parents=True, exist_ok=False)
+    manifest = {"ids": ids, "created_shortcuts": created, "collection_key": collection_key,
+                "collection_existed": previously_present, "backup": str(backup),
+                "shortcuts": str(shortcut_file), "cloud": str(cloud), "local": str(local_file),
+                "configsets": [str(path) for path in sets], "originals": {}, "files": {}}
+    for index, path in enumerate(writes):
+        if path.exists():
+            destination = backup / f"{index}-{path.name}"
+            shutil.copy2(path, destination)
+            manifest["originals"][str(path)] = str(destination)
+        else:
+            manifest["originals"][str(path)] = None
+    for path, data in new_files.items():
+        manifest["files"][str(path)] = hashlib.sha256(data).hexdigest()
+
+    completed = []
+    try:
+        for path, payload in {**new_files, **writes}.items():
+            apply(path, payload, 0o755 if path == LAUNCHER else None)
+            completed.append(path)
+        apply(DATA / "manifest.json", json_bytes(manifest), 0o600)
+    except Exception:
+        for path in reversed(completed):
+            if original := manifest["originals"].get(str(path)):
+                apply(path, Path(original).read_bytes())
+            else:
+                path.unlink(missing_ok=True)
+        raise
+    print(json.dumps({"steam_app_ids": ids, "backup": str(backup)}, ensure_ascii=False))
+
+
+def revert():
+    manifest = json.loads((DATA / "manifest.json").read_bytes())
+    ids = set(manifest["ids"].values())
+    path = Path(manifest["shortcuts"])
+    db = database(path)
+    entries = db["shortcuts"]
+    for key, record in list(entries.items()):
+        if (record.get("appid", 0) & ID_MASK in manifest["created_shortcuts"]
+                and str(LAUNCHER) in record.get("Exe", "")):
+            del entries[key]
+    apply(path, vdf.binary_dumps(db))
+    path = Path(manifest["cloud"])
+    rows, _, _ = cloud_collection(path, ids, remove=True, key=manifest["collection_key"])
+    apply(path, json_bytes(rows))
+    path = Path(manifest["local"])
+    local = vdf_text(path)
+    apps = local["UserLocalConfigStore"].get("apps", {})
+    old_path = manifest["originals"][str(path)]
+    old_apps = vdf_text(Path(old_path))["UserLocalConfigStore"].get("apps", {}) if old_path else {}
+    for app_id in map(str, ids):
+        if app_id in apps and apps[app_id].get("UseSteamControllerConfig") == "2":
+            if app_id in old_apps and "UseSteamControllerConfig" in old_apps[app_id]:
+                set_value(apps[app_id], "UseSteamControllerConfig", old_apps[app_id]["UseSteamControllerConfig"])
+            else:
+                del apps[app_id]["UseSteamControllerConfig"]
+            if not apps[app_id]:
+                del apps[app_id]
+    apply(path, vdf_bytes(local))
+    for entry in manifest["configsets"]:
+        path = Path(entry)
+        current = vdf_text(path)
+        sets = current.get("controller_config", {})
+        old_path = manifest["originals"][entry]
+        old = vdf_text(Path(old_path)).get("controller_config", {}) if old_path else {}
+        for name, slug in APPS.items():
+            reference = f"CLOUD_{slug}/multimedia_xboxone"
+            for key in (slug, str(manifest["ids"][name])):
+                if key in sets and sets[key].get("template") == reference:
+                    if key in old:
+                        set_value(sets, key, old[key])
+                    else:
+                        del sets[key]
+        apply(path, vdf_bytes(current))
+    for name, digest in manifest["files"].items():
+        path = Path(name)
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            path.unlink()
+    if vacuum := manifest.get("vacuum"):
+        config_path = Path(vacuum["path"])
+        if config_path.exists():
+            current = json.loads(config_path.read_bytes())
+            original = json.loads(Path(vacuum["backup"]).read_bytes())
+            for key, installed in vacuum["settings"].items():
+                if current.get(key) == installed:
+                    if key in original:
+                        current[key] = original[key]
+                    else:
+                        current.pop(key, None)
+            apply(config_path, json_bytes(current))
+    (DATA / "manifest.json").unlink()
+    print("Integración retirada. Se conservan las copias de seguridad y las aplicaciones.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("install", "revert"))
+    parser.add_argument("--stage", type=Path)
+    options = parser.parse_args()
+    steam_closed()
+    if options.action == "install":
+        if options.stage is None:
+            parser.error("--stage es necesario para instalar")
+        install(options.stage)
+    else:
+        revert()

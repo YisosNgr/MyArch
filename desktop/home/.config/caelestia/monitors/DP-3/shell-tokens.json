@@ -1,0 +1,18 @@
+{
+  "sizes": {
+    "bar": {
+      "innerWidth": 36
+    }
+  },
+  "appearance": {
+    "rounding": {
+      "small": 6,
+      "medium": 6,
+      "large": 12,
+      "extraLarge": 18
+    },
+    "spacing": {
+      "medium": 8
+    }
+  }
+}

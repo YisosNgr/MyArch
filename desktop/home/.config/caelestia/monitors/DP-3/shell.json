@@ -1,0 +1,24 @@
+{
+  "appearance": {
+    "font": {
+      "body": {
+        "family": "Adwaita Sans"
+      },
+      "label": {
+        "family": "Adwaita Sans"
+      },
+      "title": {
+        "family": "JetBrainsMono Nerd Font"
+      },
+      "headline": {
+        "family": "JetBrainsMono Nerd Font"
+      },
+      "mono": {
+        "family": "JetBrainsMono Nerd Font"
+      }
+    }
+  },
+  "lock": {
+    "useWallpaper": true
+  }
+}

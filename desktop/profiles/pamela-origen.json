@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "components": {
+    "palette": "pamela"
+  },
+  "overrides": {
+    "bar_edge": "source"
+  },
+  "id": "pamela-origen",
+  "name": "Pamela de origen"
+}

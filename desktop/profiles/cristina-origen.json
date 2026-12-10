@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "components": {
+    "palette": "cristina"
+  },
+  "overrides": {
+    "bar_edge": "source"
+  },
+  "id": "cristina-origen",
+  "name": "Cristina de origen"
+}

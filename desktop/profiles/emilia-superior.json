@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "emilia-superior",
+  "name": "Emilia superior",
+  "components": {
+    "palette": "emilia"
+  },
+  "overrides": {
+    "bar_edge": "top"
+  }
+}

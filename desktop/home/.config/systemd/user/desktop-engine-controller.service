@@ -1,0 +1,18 @@
+[Unit]
+Description=Desktop Engine Xbox Controller
+PartOf=hyprland-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=exec
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/bin/desktop-engine-controller-service
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=desktop-engine-controller
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=hyprland-session.target
