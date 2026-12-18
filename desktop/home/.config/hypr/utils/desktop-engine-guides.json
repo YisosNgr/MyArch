@@ -170,7 +170,7 @@
             "heading": "EJEMPLO DE TRES SALIDAS",
             "rows": [
               [
-                "DP-2 · Philips",
+                "DP-1 · Philips",
                 "Original en el ultrapanorámico de 3440 × 1440. La barra lateral forma parte de la composición de este monitor."
               ],
               [
@@ -178,7 +178,7 @@
                 "Emilia superior en la pantalla de 1920 × 1080. El borde superior deja espacio al escritorio y a sus ventanas."
               ],
               [
-                "HDMI-A-1 · LG UltraGear",
+                "DP-2 · LG UltraGear",
                 "Jan en la pantalla vertical de 1080 × 1920 lógicos. El selector permite elegirla independientemente de las dos horizontales."
               ]
             ]
@@ -186,7 +186,7 @@
         ],
         "example": [
           "PROBAR JAN EN EL MONITOR VERTICAL",
-          "./desktopctl themes apply jan --monitor HDMI-A-1 --dry-run"
+          "./desktopctl themes apply jan --monitor DP-2 --dry-run"
         ]
       },
       {

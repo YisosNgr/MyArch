@@ -1,3 +1,10 @@
+local outputs = {
+    philips = "desc:Philips Consumer Electronics Company 34M2C3500L",
+    arzopa = "desc:GWD ARZOPA",
+    ultragear = "desc:LG Electronics LG ULTRAGEAR",
+    hisense = "desc:Hisense Electric Co. Ltd. HISENSE",
+}
+
 local philips = { width = 3440, height = 1440 }
 local ultragear = { width = 1920, height = 1080, vertical_offset = -120 }
 local laptop_width = 1920
@@ -7,7 +14,7 @@ local physical_right_edge = philips.width + ultragear.height
 
 -- Philips principal
 hl.monitor({
-    output   = "DP-2",
+    output   = outputs.philips,
     mode     = ("%dx%d@180"):format(philips.width, philips.height),
     position = "0x0",
     scale    = 1,
@@ -15,25 +22,24 @@ hl.monitor({
 
 -- ARZOPA inferior
 hl.monitor({
-    output   = "DP-3",
+    output   = outputs.arzopa,
     mode     = "1920x1080@144",
     position = ("760x%d"):format(philips.height),
     scale    = 1,
 })
 
--- TV Hisense, regla del puerto HDMI cuando se conecta la TV.
+-- TV Hisense, detectada por su descripción.
 hl.monitor({
-    output   = "HDMI-A-1",
+    output   = outputs.hisense,
     mode     = "3840x2160@120",
     position = "auto",
     scale    = 1,
 })
 
 -- LG UltraGear vertical, a la derecha del Philips, con ajuste de altura desde el centro.
--- Esta regla específica debe ir después de la regla del puerto HDMI.
 hl.monitor({
-    output    = "desc:LG Electronics LG ULTRAGEAR",
-    mode      = ("%dx%d@120"):format(ultragear.width, ultragear.height),
+    output    = outputs.ultragear,
+    mode      = ("%dx%d@144"):format(ultragear.width, ultragear.height),
     position  = ("%dx%d"):format(philips.width, (philips.height - ultragear.width) // 2 + ultragear.vertical_offset),
     scale     = 1,
     transform = 3,
@@ -57,3 +63,5 @@ hl.monitor({
     position = ("%dx0"):format(physical_right_edge + laptop_width),
     scale    = 1,
 })
+
+return outputs

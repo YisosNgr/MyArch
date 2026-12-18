@@ -31,6 +31,19 @@ PageBase {
             onClicked: manager?.execute()
         }
 
+        RowButton {
+            readonly property var studio: DesktopEntries.applications.values.find(entry => entry.id === "desktop-engine-manager")?.actions
+                .find(action => action.id === "WidgetStudio")
+            first: true
+            last: true
+            disabled: !studio
+            text: "Widget Studio"
+            subtext: "Organizar y personalizar widgets"
+            icon: "widgets"
+            trailingIcon: "open_in_new"
+            onClicked: studio?.execute()
+        }
+
         // desktop-engine-controller:begin
         DesktopEngineControllerPanel {}
         // desktop-engine-controller:end

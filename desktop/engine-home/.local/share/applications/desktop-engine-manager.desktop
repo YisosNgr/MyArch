@@ -7,3 +7,9 @@ Icon=preferences-desktop-theme
 Terminal=false
 Categories=Settings;DesktopSettings;
 StartupNotify=false
+Actions=WidgetStudio;
+
+[Desktop Action WidgetStudio]
+Name=Widget Studio
+Exec=/bin/sh -c "exec ~/.local/share/myarch/desktop-engine-runtime/desktop-manager --studio"
+Icon=preferences-desktop

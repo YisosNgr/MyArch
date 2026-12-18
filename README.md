@@ -2,7 +2,7 @@
 
 **Personal Arch Linux Environment**
 
-## Dotfiles de mi escritorio · 10 de diciembre de 2026
+## Dotfiles de mi escritorio
 
 El [perfil de escritorio](desktop/README.md) contiene mi configuración de Hyprland, Caelestia, terminal, aplicaciones y mando. F7, F8 y F9 abren las guías nativas de Desktop Engine V1, V2 y V3. F10 abre los controles del escritorio. Una segunda pulsación cierra cada ventana.
 

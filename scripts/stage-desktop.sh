@@ -10,7 +10,7 @@ target=$(realpath -m -- "$1")
 mkdir -- "$target"   # Refuse to merge with an existing directory.
 cp -a -- "$root/desktop/home" "$target/home"
 if (( $# == 2 )); then
-    revision=6bb558c91dafc933654a2038b900bdc284b841a6
+    revision=b466ccc1e0494020c884daeeeb0314a2a2deb7d3
     engine=$(realpath -- "$2")
     tmp=$(mktemp -d)
     trap 'rm -r -- "$tmp"' EXIT

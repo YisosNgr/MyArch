@@ -139,7 +139,7 @@ tagged_rule(game_tag, {
 -- Steam games: monitor principal y pantalla completa
 hl.window_rule({
     match = { class = "steam_app_[0-9]+" },
-    monitor = "DP-2",
+    monitor = require("hyprland.monitors").philips,
     fullscreen = true,
 })
 
